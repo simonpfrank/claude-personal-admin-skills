@@ -154,7 +154,9 @@ Reply to [sender]:
 ---
 Send it, edit it, or tell me what to change.
 ```
-Once confirmed, write the reply body to `/tmp/admin-skills/reply-body.txt` using the Write tool (this avoids shell escaping issues with newlines, apostrophes, quotes, etc.), then call the script:
+Once confirmed:
+1. **MUST use the Write tool** (not Bash, not cat, not heredoc) to write the reply body to `/tmp/admin-skills/reply-body.txt`. Never use Bash to write body content — it breaks on apostrophes and newlines.
+2. Then call the script:
 ```bash
 osascript [scripts_dir]/reply-email.applescript "[MESSAGE_ID]" "" ""
 ```

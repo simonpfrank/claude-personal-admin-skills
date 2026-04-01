@@ -48,14 +48,14 @@ Keep it concise and in Simon's voice — no formal sign-offs unless asked.
 Wait for Simon to confirm ("send it", "yes", "go") or provide edits.
 
 **Send iMessage:**
-Write the message to `/tmp/admin-skills/imessage-body.txt` using the Write tool first, then:
+**MUST use the Write tool** (not Bash, not cat, not heredoc) to write the message to `/tmp/admin-skills/imessage-body.txt`. Then:
 ```bash
 osascript [scripts_dir]/send-imessage.applescript "[recipient]"
 ```
 Recipient can be a phone number (+447...) or name as it appears in Contacts.
 
 **Send email:**
-Write the body to `/tmp/admin-skills/email-body.txt` using the Write tool first (avoids shell escaping issues with newlines, apostrophes, etc.), then:
+**MUST use the Write tool** (not Bash, not cat, not heredoc) to write the body to `/tmp/admin-skills/email-body.txt`. Then:
 ```bash
 osascript [scripts_dir]/send-email.applescript "[to@address.com]" "[Subject]"
 ```
