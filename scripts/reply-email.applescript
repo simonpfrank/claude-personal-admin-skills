@@ -88,7 +88,8 @@ on run argv
         return "ERROR: No matching email found"
       end if
 
-      set replyMsg to reply foundMsg with properties {content: replyBody}
+      set replyMsg to reply foundMsg opening window no
+      set content of replyMsg to replyBody
       send replyMsg
       do shell script "echo '[reply-email] SENT' >> /tmp/admin-skills/reply-email.log"
     end tell
