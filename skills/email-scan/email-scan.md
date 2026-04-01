@@ -154,13 +154,13 @@ Reply to [sender]:
 ---
 Send it, edit it, or tell me what to change.
 ```
-Once confirmed:
+Once confirmed, write the reply body to `/tmp/admin-skills/reply-body.txt` using the Write tool (this avoids shell escaping issues with newlines, apostrophes, quotes, etc.), then call the script:
 ```bash
-osascript [scripts_dir]/reply-email.applescript "[MESSAGE_ID]" "" "" "[REPLY_BODY]"
+osascript [scripts_dir]/reply-email.applescript "[MESSAGE_ID]" "" ""
 ```
 If no Message-ID available, use sender + subject fallback:
 ```bash
-osascript [scripts_dir]/reply-email.applescript "" "[SENDER_EMAIL]" "[SUBJECT_FRAGMENT]" "[REPLY_BODY]"
+osascript [scripts_dir]/reply-email.applescript "" "[SENDER_EMAIL]" "[SUBJECT_FRAGMENT]"
 ```
 
 **Create a new reminder:**

@@ -1,28 +1,44 @@
 -- reply-email.applescript
 -- Replies to an email matched by Message-ID, or by sender + subject fragment
--- Usage (by Message-ID):   osascript reply-email.applescript "message-id" "" "" "Reply body"
--- Usage (by sender+subj):  osascript reply-email.applescript "" "sender@example.com" "subject fragment" "Reply body"
--- Usage (specific mailbox): osascript reply-email.applescript "" "sender@example.com" "subject fragment" "Reply body" "Inbox/Filing/Processed" "Exchange"
--- Optional args 5-6: mailbox and account — used for sender+subject fallback when email is filed.
+-- Body is read from /tmp/admin-skills/reply-body.txt to avoid shell escaping issues
+-- with newlines, apostrophes, quotes, etc.
+--
+-- Usage: Write body to /tmp/admin-skills/reply-body.txt first, then:
+--   osascript reply-email.applescript "message-id" "" ""
+--   osascript reply-email.applescript "" "sender@example.com" "subject fragment"
+--   osascript reply-email.applescript "" "sender@example.com" "subject fragment" "Inbox/Filing/Processed" "Exchange"
+-- Optional args 4-5: mailbox and account — for sender+subject fallback on filed emails.
 
 on run argv
-  if (count of argv) < 4 then
-    return "Usage: reply-email.applescript <message-id> <sender> <subject> <body> [mailbox] [account]"
+  if (count of argv) < 3 then
+    return "ERROR: Usage: reply-email.applescript <message-id> <sender> <subject> [mailbox] [account]"
   end if
 
   set messageId to item 1 of argv
   set senderMatch to item 2 of argv
   set subjectMatch to item 3 of argv
-  set replyBody to item 4 of argv
 
   set targetMailbox to ""
   set targetAccount to ""
-  if (count of argv) >= 6 then
-    set targetMailbox to item 5 of argv
-    set targetAccount to item 6 of argv
+  if (count of argv) >= 5 then
+    set targetMailbox to item 4 of argv
+    set targetAccount to item 5 of argv
   end if
 
   do shell script "mkdir -p /tmp/admin-skills && echo '[reply-email] START' > /tmp/admin-skills/reply-email.log"
+
+  -- Read reply body from temp file
+  set bodyFile to "/tmp/admin-skills/reply-body.txt"
+  try
+    set replyBody to do shell script "cat " & quoted form of bodyFile
+  on error
+    do shell script "echo '[reply-email] ERROR: body file not found' >> /tmp/admin-skills/reply-email.log"
+    return "ERROR: Reply body file not found at " & bodyFile & ". Write the body there first."
+  end try
+
+  if replyBody is "" then
+    return "ERROR: Reply body file is empty"
+  end if
 
   with timeout of 30 seconds
     tell application "Mail"

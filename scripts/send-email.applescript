@@ -1,22 +1,38 @@
 -- send-email.applescript
 -- Composes and sends a new email via Mail.app
--- Usage: osascript send-email.applescript "to@example.com" "Subject" "Body text" [account-name]
+-- Body is read from /tmp/admin-skills/email-body.txt to avoid shell escaping issues
+-- with newlines, apostrophes, quotes, etc.
+--
+-- Usage: Write body to /tmp/admin-skills/email-body.txt first, then:
+--   osascript send-email.applescript "to@example.com" "Subject" [account-name]
 -- account-name: optional, matches account name in Mail.app. Defaults to first account.
 
 on run argv
-  if (count of argv) < 3 then
-    return "ERROR: Usage: send-email.applescript <to> <subject> <body> [account-name]"
+  if (count of argv) < 2 then
+    return "ERROR: Usage: send-email.applescript <to> <subject> [account-name]"
   end if
 
   set toAddress to item 1 of argv
   set emailSubject to item 2 of argv
-  set emailBody to item 3 of argv
   set preferredAccount to ""
-  if (count of argv) >= 4 then
-    set preferredAccount to item 4 of argv
+  if (count of argv) >= 3 then
+    set preferredAccount to item 3 of argv
   end if
 
   do shell script "mkdir -p /tmp/admin-skills && echo '[send-email] START to=" & toAddress & "' > /tmp/admin-skills/send-email.log"
+
+  -- Read body from temp file
+  set bodyFile to "/tmp/admin-skills/email-body.txt"
+  try
+    set emailBody to do shell script "cat " & quoted form of bodyFile
+  on error
+    do shell script "echo '[send-email] ERROR: body file not found' >> /tmp/admin-skills/send-email.log"
+    return "ERROR: Email body file not found at " & bodyFile & ". Write the body there first."
+  end try
+
+  if emailBody is "" then
+    return "ERROR: Email body file is empty"
+  end if
 
   with timeout of 30 seconds
     tell application "Mail"
