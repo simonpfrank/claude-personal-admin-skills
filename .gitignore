@@ -1,0 +1,13 @@
+# Personal files
+private-skills/
+admin-skills-plan.md
+skills_and_scripts_review.md
+product_possibilities.*
+
+# Personal LaunchAgent plists (install script generates these)
+scripts/com.simonfrank.*.plist
+
+# OS / Python
+.DS_Store
+*.pyc
+__pycache__/
