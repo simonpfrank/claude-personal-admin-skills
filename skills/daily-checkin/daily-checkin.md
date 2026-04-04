@@ -46,6 +46,12 @@ Output is `LIST|TITLE|DAYS_OVERDUE` per line, sorted most overdue first. `NONE` 
 **Priorities:**
 Read `[organisation]/priorities.md`
 
+**Letter inbox** (photos captured from iPhone via Shortcut):
+```bash
+ls [claude_inbox]/ 2>/dev/null
+```
+`[claude_inbox]` is the `claude_inbox` path from config. If files exist, note the count for the output.
+
 ## Step 2: Assess context
 
 Note today's date and time:
@@ -96,6 +102,7 @@ Also today:
 - [item]
 
 [If email scan due]: Emails not checked since [time] — want to scan them?
+[If letters in inbox]: You've got [N] letter(s) in the inbox — want to process them?
 ```
 
 If there's a calendar appointment today, lead with it:
@@ -173,6 +180,11 @@ Example: `Quick win if you fancy it: laundry — one load, 2 minutes to start`
   - Offer a timer: "Want to set a 15-min timer and see how far you get?"
   - After completion: just "Nice." — no streak count, no "keep it up", no comparison to previous weeks
 - If he wants to scan emails → run `/email-scan`
+- If he wants to process letters from the inbox → for each file in `[claude_inbox]`:
+  1. Read the image using the Read tool (Claude can view images natively)
+  2. Summarise: what it is, who from, any amounts/dates/references, what action is needed
+  3. Suggest: create a reminder, file it, reply needed, or bin
+  4. After processing, move the file to `[claude_inbox]/processed/` to keep the inbox clean
 - If something is done → mark it complete:
 
 ```bash

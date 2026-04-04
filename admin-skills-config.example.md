@@ -32,6 +32,7 @@
 ## Filing Paths
 - organisation: ~/Documents/organisation
 - documents: ~/Documents
+- claude_inbox: ~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Claude-Inbox   # iCloud Drive folder for iPhone photo capture
 
 ## Scripts
 - scripts_dir: /path/to/your/skills/admin/scripts
