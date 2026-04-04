@@ -72,10 +72,11 @@ Note today's date and time:
 2. Calendar appointments today
 3. Deadlines within 7 days that align with priority themes
 4. Deadlines within 7 days (other)
-5. Overdue recurring tasks (Regular list)
-6. Any reminder that aligns with a priority theme and fits the current day/time context
+5. Any reminder that aligns with a priority theme and fits the current day/time context
 
-**Also today** — other items that are due today, overdue, or worth doing given the context. Favour items that match priority themes. Keep to max 4 items. One per line. Brief — just the task name, no explanations.
+**Regular list items NEVER go in the main thing or "Also today".** They are handled separately (see Regular Tasks below).
+
+**Also today** — other items that are due today, overdue, or worth doing given the context. Favour items that match priority themes. Keep to max 4 items. One per line. Brief — just the task name, no explanations. **Exclude Regular list items.**
 
 **Email scan** — check when last scanned:
 ```bash
@@ -129,11 +130,37 @@ Worth doing:
 - [item]
 ```
 
-**Stale item (if any):** If `check-staleness.py` returned results and the top item isn't already surfaced as the main thing or in "Also today", add one line at the end:
+**Stale item (if any):** If `check-staleness.py` returned results for **non-Regular lists** (House, Car, Money) and the top item isn't already surfaced, add one line:
 ```
 Most overdue: [title] ([list]) — [N] days
 ```
-Do not add this line if the item is already visible elsewhere in the output.
+**Never show this line for Regular list items.** Regular tasks are handled in their own section below.
+
+**Regular tasks** — items from the Regular list get their own section, shown **only when contextually appropriate**. Use staleness data internally but **never show the count or say "overdue"**.
+
+**Weekend (Sat/Sun, any time):**
+```
+Weekend stuff: [items joined with " + "] — [time estimate], [dopamine suggestion]?
+```
+Example: `Weekend stuff: Laundry + tidy room — 30 mins, stick a podcast on?`
+
+**Weekday evening (Mon/Tue only, after 6pm):**
+```
+Quick win if you fancy it: [lowest-effort item] — [tiny first step]
+```
+Example: `Quick win if you fancy it: laundry — one load, 2 minutes to start`
+
+**Wednesday onwards / weekday work hours:** Do not show Regular tasks at all.
+
+**Tone rules for Regular tasks (mandatory):**
+1. Never say "overdue", "behind", "days since", or show any count
+2. Always invitational: "feel like...?", "good time for...?", "want to knock out...?"
+3. Permit partial: "one load" not "do all the laundry"
+4. Suggest pairing with something enjoyable: podcast, music, timer challenge
+5. Use staleness data internally to adjust warmth (never show the number):
+   - **1 week overdue**: normal fresh invitation
+   - **2 weeks**: acknowledge task may have grown — "the pile's probably grown a bit — want to just do one load?"
+   - **3+ weeks**: gentle urgency with smallest-step framing — "this one's getting big. Just the darks?"
 
 **Keep it scannable. One thing per line. No paragraphs in the list.**
 
@@ -141,6 +168,10 @@ Do not add this line if the item is already visible elsewhere in the output.
 
 - If Simon wants to start the main thing → body-double mode: smallest first action, stay with him
 - If he picks something from the list → same
+- If he picks a Regular task → body double with warmth:
+  - Physical task (laundry, tidying): "Go on then — I'll be here when you get back"
+  - Offer a timer: "Want to set a 15-min timer and see how far you get?"
+  - After completion: just "Nice." — no streak count, no "keep it up", no comparison to previous weeks
 - If he wants to scan emails → run `/email-scan`
 - If something is done → mark it complete:
 
