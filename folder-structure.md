@@ -27,25 +27,41 @@ This system is designed to work across multiple Macs using iCloud Drive to keep 
 └── README.md
 ```
 
-### Claude Code config (`~/.claude/` on each machine)
+### Claude Code config (`~/.claude/` — symlinked to iCloud Drive)
 
+The key trick for multi-machine sync: most of `~/.claude/` is symlinked to an iCloud Drive folder. This means skills, settings, plans, and projects sync automatically across all Macs — no manual copying.
+
+**iCloud Drive source (the real files):**
+```
+~/Library/Mobile Documents/com~apple~CloudDocs/claude-config/
+├── skills/                         ← promoted skills (Claude Code reads these)
+│   ├── daily-checkin/SKILL.md
+│   ├── email-scan/SKILL.md
+│   └── ...
+├── settings.json                   ← permissions
+├── CLAUDE.md                       ← global instructions
+├── plans/                          ← plan files
+├── plugins/                        ← enabled plugins
+└── projects/                       ← project-specific memory
+```
+
+**Symlinks in `~/.claude/` (pointing to iCloud Drive):**
 ```
 ~/.claude/
-├── skills/                         ← promoted skills (Claude Code reads these)
-│   ├── daily-checkin/SKILL.md      ← copied from repo
-│   ├── email-scan/SKILL.md
-│   ├── sort-tasks/SKILL.md
-│   ├── remind-me/SKILL.md
-│   ├── nudge/SKILL.md
-│   ├── priorities/SKILL.md
-│   ├── help-me/SKILL.md
-│   ├── messages/SKILL.md
-│   └── admin/SKILL.md
-├── skills-venv/                    ← Python venv (pyobjc, pdfplumber, python-docx)
+├── skills -> ~/Library/Mobile Documents/.../claude-config/skills
+├── settings.json -> ~/Library/Mobile Documents/.../claude-config/settings.json
+├── CLAUDE.md -> ~/Library/Mobile Documents/.../claude-config/CLAUDE.md
+├── plans -> ~/Library/Mobile Documents/.../claude-config/plans
+├── plugins -> ~/Library/Mobile Documents/.../claude-config/plugins
+├── projects -> ~/Library/Mobile Documents/.../claude-config/projects
+├── skills-venv/                    ← local per-machine (NOT symlinked)
 ├── admin-skills-config.md          ← personal config (not in repo)
-├── admin-skills-memory.md          ← learned preferences (not in repo)
-└── settings.json                   ← permissions (not in repo — use settings.example.json as template)
+└── admin-skills-memory.md          ← learned preferences (not in repo)
 ```
+
+**What this gives you:** promote a skill on one Mac, it appears on all others within seconds. Change a permission, it applies everywhere. No per-machine maintenance.
+
+**What stays local:** the Python venv (`skills-venv/`) must be created on each machine — compiled binaries aren't portable across different macOS versions or architectures.
 
 ### Personal data (synced via iCloud)
 
@@ -75,25 +91,63 @@ This system is designed to work across multiple Macs using iCloud Drive to keep 
 
 ## Setting up a new machine
 
+### If you already have a machine set up (iCloud sync approach)
+
+If you've already set up the iCloud symlinks on another Mac, most of the work is done — skills, settings, plans, and projects sync automatically. You just need:
+
 1. **Clone the repo** to `~/Documents/dev/skills/admin/`
 
-2. **Create the venv:**
+2. **Symlink `~/.claude/` to iCloud Drive** (if not already done by iCloud sync):
+   ```bash
+   mkdir -p ~/.claude
+   ICLOUD=~/Library/Mobile\ Documents/com~apple~CloudDocs/claude-config
+   for item in skills settings.json CLAUDE.md plans plugins projects; do
+       ln -sf "$ICLOUD/$item" ~/.claude/$item
+   done
+   ```
+   After this, skills and settings from your other Mac are immediately available.
+
+3. **Create the venv** (must be done per-machine — binaries aren't portable):
    ```bash
    python3 -m venv ~/.claude/skills-venv
    ~/.claude/skills-venv/bin/pip install pyobjc-framework-EventKit pyobjc-framework-Contacts pdfplumber python-docx
    ```
 
-3. **Copy config from template:**
+4. **Copy config** (paths may differ per machine):
    ```bash
    cp admin-skills-config.example.md ~/.claude/admin-skills-config.md
    ```
-   Edit it with your paths and account names.
+   Edit `scripts_dir` to match this machine's repo location.
 
-4. **Copy settings from template:**
+5. **Test:** `claude` → `/daily-checkin`
+
+### Fresh setup (no existing machine)
+
+1. **Clone the repo** to `~/Documents/dev/skills/admin/`
+
+2. **Create the iCloud config folder and symlinks:**
    ```bash
+   ICLOUD=~/Library/Mobile\ Documents/com~apple~CloudDocs/claude-config
+   mkdir -p "$ICLOUD/skills" "$ICLOUD/plans" "$ICLOUD/plugins" "$ICLOUD/projects"
+   mkdir -p ~/.claude
+   for item in skills plans plugins projects; do
+       ln -sf "$ICLOUD/$item" ~/.claude/$item
+   done
+   ln -sf "$ICLOUD/settings.json" ~/.claude/settings.json
+   ```
+
+3. **Create the venv:**
+   ```bash
+   python3 -m venv ~/.claude/skills-venv
+   ~/.claude/skills-venv/bin/pip install pyobjc-framework-EventKit pyobjc-framework-Contacts pdfplumber python-docx
+   ```
+
+4. **Copy config and settings from templates:**
+   ```bash
+   cp admin-skills-config.example.md ~/.claude/admin-skills-config.md
    cp settings.example.json ~/.claude/settings.json
    ```
-   Replace `/path/to/your/skills/admin/scripts/` with your actual repo path, and `YOUR_USERNAME` with your macOS username.
+   Edit both: replace paths and `YOUR_USERNAME` with your values.
 
 5. **Promote skills:**
    ```bash
@@ -114,9 +168,11 @@ This system is designed to work across multiple Macs using iCloud Drive to keep 
 
 ## Keeping machines in sync
 
-- **Skills:** after editing a skill in the repo, re-run the promote step (step 5) on each machine
-- **Config:** `admin-skills-config.md` is per-machine (paths differ), but the structure is the same
+- **Skills, settings, plans:** synced automatically via iCloud Drive symlinks — promote a skill on one Mac and it's live on all others
+- **Skills from repo:** after editing a skill in the repo, re-run the promote step on any one machine — iCloud handles the rest
+- **Config:** `admin-skills-config.md` is per-machine (paths may differ), but the structure is the same
 - **Memory:** `admin-skills-memory.md` is per-machine — learned preferences don't sync automatically. You could symlink it to iCloud Drive if you want shared memory
+- **Venv:** must be created separately on each machine (compiled binaries aren't portable)
 - **Reminders, Calendar, Contacts:** sync via iCloud automatically
 - **Email:** Mail.app syncs via Exchange/IMAP — same view on all machines
 - **Nudge agents:** only install on ONE machine (`bash scripts/install-nudge-agents.sh`) to avoid duplicate notifications
