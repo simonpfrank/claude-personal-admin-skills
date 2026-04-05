@@ -184,7 +184,11 @@ Example: `Quick win if you fancy it: laundry — one load, 2 minutes to start`
   1. Read the image using the Read tool (Claude can view images natively)
   2. Summarise: what it is, who from, any amounts/dates/references, what action is needed
   3. Suggest: create a reminder, file it, reply needed, or bin
-  4. After processing, move the file to `[claude_inbox]/processed/` to keep the inbox clean
+  4. File the photo to `[documents]/` in the appropriate subfolder based on content:
+     - Use the same categories as reminders lists: Health, Car, Money, House, Personal, Tax
+     - Create subfolders for people/topics as needed (e.g. `Health/Lisa`, `Car/Mini`)
+     - Use a descriptive filename with date: `wheelchair-service-appointment-2026-04-23.jpg`
+     - If unsure where it goes, ask
 - If something is done → mark it complete:
 
 ```bash

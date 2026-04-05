@@ -29,8 +29,8 @@ Built for someone with ADHD, but useful for anyone who struggles with task activ
 **Python (14)** — Reminders, Calendar, Contacts via EventKit/pyobjc:
 `get-reminders.py`, `add-reminder.py`, `complete-reminder.py`, `move-reminder.py`, `update-reminder.py`, `set-due-date.py`, `get-calendar.py`, `add-calendar-event.py`, `check-staleness.py`, `nudge.py`, `get-last-scan.py`, `set-last-scan.py`, `read-attachment.py`, `contacts.py`
 
-**AppleScript (12)** — Mail.app automation:
-`scan-emails.applescript`, `get-email-body.applescript`, `get-email-bodies.applescript`, `move-email.applescript`, `delete-email.applescript`, `save-attachment.applescript`, `reply-email.applescript`, `search-email.applescript`, `send-email.applescript`, `send-imessage.applescript`, `create-mailbox.applescript`, `setup-email-folders.applescript`
+**AppleScript (9)** — Mail.app automation:
+`email-action.applescript` (unified: move, delete, reply, save-attachment), `scan-emails.applescript`, `get-email-body.applescript`, `get-email-bodies.applescript`, `search-email.applescript`, `send-email.applescript`, `send-imessage.applescript`, `create-mailbox.applescript`, `setup-email-folders.applescript`
 
 ---
 

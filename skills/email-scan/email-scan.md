@@ -110,7 +110,7 @@ After each batch, immediately process:
 **File:**
 Move to the folder pre-selected during triage. Pass the `Account:` value from the scan output — NOT the filing_account from config. The email must be found in the account it was scanned from.
 ```bash
-osascript [scripts_dir]/move-email.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SELECTED_FOLDER]" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript move "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "[SELECTED_FOLDER]"
 ```
 If the script returns a line starting with `ERROR:`, report it to Simon immediately — do not retry silently.
 If the selected folder is `Inbox/Filing/Purchases`, also create a delivery reminder:
@@ -122,7 +122,7 @@ Include tracking number and Message-ID in the reminder notes if available.
 **Delete:**
 Pass the `Account:` value from the scan output.
 ```bash
-osascript [scripts_dir]/delete-email.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript delete "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" ""
 ```
 If the script returns a line starting with `ERROR:`, report it to Simon immediately — do not retry silently.
 
@@ -155,14 +155,18 @@ Reply to [sender]:
 Send it, edit it, or tell me what to change.
 ```
 Once confirmed:
-1. **MUST use the Write tool** (not Bash, not cat, not heredoc) to write the reply body to `/tmp/admin-skills/reply-body.txt`. Never use Bash to write body content — it breaks on apostrophes and newlines.
-2. Then call the script:
+1. Delete any existing body file first, then write fresh:
 ```bash
-osascript [scripts_dir]/reply-email.applescript "[MESSAGE_ID]" "" ""
+rm -f /tmp/admin-skills/reply-body.txt
 ```
-If no Message-ID available, use sender + subject fallback:
+Then **use the Write tool** to create `/tmp/admin-skills/reply-body.txt` with the reply body.
+2. Then call the script (always pass all three identifiers + account):
 ```bash
-osascript [scripts_dir]/reply-email.applescript "" "[SENDER_EMAIL]" "[SUBJECT_FRAGMENT]"
+osascript [scripts_dir]/email-action.applescript reply "[MESSAGE_ID]" "[SENDER_EMAIL]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" ""
+```
+If the email has been filed to a specific folder:
+```bash
+osascript [scripts_dir]/email-action.applescript reply "[MESSAGE_ID]" "[SENDER_EMAIL]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "[MAILBOX]"
 ```
 
 **Create a new reminder:**
@@ -183,14 +187,17 @@ Extract key facts from the email body (amounts, dates, refs, deadlines) + Messag
 
 **Save an attachment to a folder:**
 ```bash
-osascript [scripts_dir]/save-attachment.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[FOLDER_PATH]" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript save-attachment "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "[FOLDER_PATH]"
 ```
-Creates the folder if it doesn't exist. By default skips inline images (png/jpg/gif). Use `"pdf"` as the filter arg for PDFs only, or `"all"` for everything.
+Creates the folder if it doesn't exist. By default skips inline images (png/jpg/gif). Use `"pdf"` as the filter arg, or `"all"` for everything:
+```bash
+osascript [scripts_dir]/email-action.applescript save-attachment "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "[FOLDER_PATH]" "pdf"
+```
 
 **Read an attachment** (to extract data like amounts, dates, references):
 1. Save to temp:
 ```bash
-osascript [scripts_dir]/save-attachment.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "/tmp/admin-skills/attachments" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript save-attachment "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "/tmp/admin-skills/attachments"
 ```
 2. For PDF or Word attachments — extract text:
 ```bash
@@ -210,18 +217,18 @@ osascript [scripts_dir]/get-email-body.applescript "[SUBJECT_FRAGMENT]" [SECONDS
 ```
 3. Save attachment from a filing folder:
 ```bash
-osascript [scripts_dir]/save-attachment.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "/tmp/admin-skills/attachments" "[ACCOUNT]" "all" "[MAILBOX]"
+osascript [scripts_dir]/email-action.applescript save-attachment "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[ACCOUNT]" "[MAILBOX]" "/tmp/admin-skills/attachments" "all"
 ```
 Then read with `read-attachment.py` or the Read tool (for images) as above.
 
 **File to a category** (use a folder from the config list):
 ```bash
-osascript [scripts_dir]/move-email.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "Inbox/Filing/[CATEGORY]" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript move "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "Inbox/Filing/[CATEGORY]"
 ```
 
 **File to Processed (catch-all):**
 ```bash
-osascript [scripts_dir]/move-email.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "Inbox/Filing/Processed" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript move "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "Inbox/Filing/Processed"
 ```
 
 **Create a new folder (if none of the existing folders fit):**
@@ -316,13 +323,13 @@ Supported instructions:
 Process the immediate actions (file, save pdf, delete) right away in parallel. Always use the `Account:` value from the scan output — not the filing_account from config.
 
 ```bash
-osascript [scripts_dir]/move-email.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "Inbox/Filing/[CATEGORY]" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript move "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "Inbox/Filing/[CATEGORY]"
 ```
 ```bash
-osascript [scripts_dir]/save-attachment.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[FOLDER_PATH]" "[SCANNED_ACCOUNT]" "pdf"
+osascript [scripts_dir]/email-action.applescript save-attachment "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" "" "[FOLDER_PATH]" "pdf"
 ```
 ```bash
-osascript [scripts_dir]/delete-email.applescript "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]"
+osascript [scripts_dir]/email-action.applescript delete "[MESSAGE_ID]" "[SENDER]" "[SUBJECT_FRAGMENT]" "[SCANNED_ACCOUNT]" ""
 ```
 If any script returns a line starting with `ERROR:`, report it immediately — do not retry silently.
 
