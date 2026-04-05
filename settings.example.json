@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(osascript /path/to/your/skills/admin/scripts/*)",
+      "Bash(~/.claude/skills-venv/bin/python3 /path/to/your/skills/admin/scripts/*)",
+      "Bash(mkdir -p /tmp/admin-skills*)",
+      "Bash(rm -f /tmp/admin-skills/*)",
+      "Bash(open *)",
+      "Bash(date*)",
+      "Write(/tmp/admin-skills/**)",
+      "Bash(ls ~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Claude-Inbox*)",
+      "Bash(mkdir -p ~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Claude-Inbox*)",
+      "Bash(mv ~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Claude-Inbox*)",
+      "Bash(rm ~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Claude-Inbox*)",
+      "Read(/Users/YOUR_USERNAME/Library/Mobile Documents/com~apple~CloudDocs/Documents/Claude-Inbox/**)",
+      "Read(/Users/YOUR_USERNAME/Documents/organisation/**)",
+      "Read(~/Documents/organisation/**)",
+      "Read(~/.claude/admin-skills-config.md)",
+      "Read(/Users/YOUR_USERNAME/.claude/admin-skills-config.md)",
+      "Edit(~/.claude/admin-skills-config.md)",
+      "Edit(/Users/YOUR_USERNAME/.claude/admin-skills-config.md)",
+      "Read(~/.claude/admin-skills-memory.md)",
+      "Read(/Users/YOUR_USERNAME/.claude/admin-skills-memory.md)",
+      "Edit(~/.claude/admin-skills-memory.md)",
+      "Edit(/Users/YOUR_USERNAME/.claude/admin-skills-memory.md)"
+    ]
+  }
+}

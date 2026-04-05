@@ -2,7 +2,22 @@
 
 Personal admin automation for macOS, built as [Claude Code](https://claude.ai/code) skills. These skills turn Claude into a **body double and activation partner** — surfacing one thing at a time, helping you start it, and staying present throughout.
 
-Built for someone with ADHD, but useful for anyone who struggles with task activation, time blindness, or getting overwhelmed by admin.
+Built for someone with ADHD, but useful for anyone who struggles with task activation, time blindness, or getting overwhelmed by admin. I am always adjusting them as I tweak functionality, but it has been fairly stable.
+
+The whole approach is centered around the Apple eco system for now, and intentionally doesn't use any apis to avoid credential hassles, therefore uses applescript where useful or python for speed. There is nothing clever in this, a bit of research and then some skills and scripts in a K.I.S.S. approach that has grown organically. The idea was capture of items in convenient ways depending on where I am so I can do it before I forget, so Siri, the iMac on the office or the Macbook. The idea is centered around using reminders and calendars but letting Claude Code suggest what gets done, instead of blindingly looking at a long list of todos and not being able to pick one. 
+
+* New reminders go in an inbox and get sorted using sort tasks, so they can have deadlines added etc. and forward warning to allow for procrastination (e.g. buying Birthday cards, gifts, tax, MOT etc.)
+* Emails are scanned and presented for different actions
+* ```/daily-checkin``` is the key skill which starts conversations on what needs doing
+* a cron job on an always on machine sets reminders each day to remind me to checkin twice a day, these are then deleted so they don't build up, the plan is to move that to an always on / remote Claude Code
+* Difference tasks are treated differently e.g. online tasks, are suggested as a quick win with low effort, regular domestic tasks are gently reminded over the weekend
+* the ```/help-me``` task is an attempt at more body doubling, to break a task into doable steps
+
+Not yet tested in Claude desktop or even in cowork, as I use CC all the time, I didn't find desktop or cowork easy to work with, will try it with these one day
+
+As this is designed to work from mulitple machines, using iCloud drive for the check the folder-structure.md document on how the skills are common across systems.
+
+To get rid of permission prompts there is an example settings.json
 
 > **Tested with:** Claude Code CLI (macOS). Not yet tested with Claude Desktop.
 
@@ -158,8 +173,8 @@ This generates and installs LaunchAgents for 11:00am and 2:30pm daily. Only inst
 
 ## Roadmap
 
-- **Attachment reading for images** — OCR support for photographed invoices/letters
-- **Filing skill** — "I've got a letter" walk-through for physical + digital filing
+- **Attachment reading for images** — Claude reading support for photographed invoices/letters
+- **Filing skill** — achieved via a short cut on the phone, which can be triggered by Siri or manually
 - **Calendar scout** — check tomorrow's calendar, create backup Reminder alerts
 - **Weekly review skill** — Sunday evening review of priorities, projects, recurring tasks
 - **Claude Desktop testing** — verify all skills work in Claude Desktop, not just CLI

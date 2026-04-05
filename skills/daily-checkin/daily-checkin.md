@@ -101,8 +101,9 @@ Also today:
 - [item]
 - [item]
 
+[If Reminders Inbox has items]: You've got [N] item(s) in your Reminders inbox — want to sort them?
 [If email scan due]: Emails not checked since [time] — want to scan them?
-[If letters in inbox]: You've got [N] letter(s) in the inbox — want to process them?
+[If letters in inbox]: You've got [N] letter(s) in the letter inbox — want to process them?
 ```
 
 If there's a calendar appointment today, lead with it:
@@ -179,6 +180,7 @@ Example: `Quick win if you fancy it: laundry — one load, 2 minutes to start`
   - Physical task (laundry, tidying): "Go on then — I'll be here when you get back"
   - Offer a timer: "Want to set a 15-min timer and see how far you get?"
   - After completion: just "Nice." — no streak count, no "keep it up", no comparison to previous weeks
+- If he wants to sort the Reminders inbox → run `/sort-tasks`
 - If he wants to scan emails → run `/email-scan`
 - If he wants to process letters from the inbox → for each file in `[claude_inbox]`:
   1. Read the image using the Read tool (Claude can view images natively)
