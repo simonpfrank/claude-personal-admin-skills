@@ -7,6 +7,9 @@ product_possibilities.*
 # Personal LaunchAgent plists (install script generates these)
 scripts/com.simonfrank.*.plist
 
+# Claude Code local project config
+.claude/
+
 # OS / Python
 .DS_Store
 *.pyc

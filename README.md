@@ -60,8 +60,8 @@ To get rid of permission prompts there is an example settings.json
 ### 1. Clone and configure
 
 ```bash
-git clone <this-repo> ~/Documents/dev/skills/admin
-cd ~/Documents/dev/skills/admin
+git clone <this-repo> <your-preferred-location>
+cd <your-preferred-location>
 ```
 
 Copy the example config and fill in your values:

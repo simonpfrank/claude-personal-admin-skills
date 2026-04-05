@@ -7,7 +7,7 @@ This system is designed to work across multiple Macs using iCloud Drive to keep 
 ### This repo (cloned to each machine)
 
 ```
-~/Documents/dev/skills/admin/
+<your-clone-location>/
 ├── skills/                         ← skill source files
 │   ├── daily-checkin/daily-checkin.md
 │   ├── email-scan/email-scan.md
@@ -61,7 +61,9 @@ The key trick for multi-machine sync: most of `~/.claude/` is symlinked to an iC
 
 **What this gives you:** promote a skill on one Mac, it appears on all others within seconds. Change a permission, it applies everywhere. No per-machine maintenance.
 
-**What stays local:** the Python venv (`skills-venv/`) must be created on each machine — compiled binaries aren't portable across different macOS versions or architectures.
+**What stays local:** the Python venv (`skills-venv/`) must be created on each machine — pyobjc compiles native binaries that are specific to the CPU architecture (ARM for Apple Silicon, x86 for Intel). A venv created on an M-series Mac won't work on an Intel Mac and vice versa. Run `python3 -m venv` and `pip install` separately on each machine.
+
+**Config note:** `admin-skills-config.md` stays local too — `scripts_dir` may differ if the repo is cloned to a different path on each machine.
 
 ### Personal data (synced via iCloud)
 
@@ -95,7 +97,7 @@ The key trick for multi-machine sync: most of `~/.claude/` is symlinked to an iC
 
 If you've already set up the iCloud symlinks on another Mac, most of the work is done — skills, settings, plans, and projects sync automatically. You just need:
 
-1. **Clone the repo** to `~/Documents/dev/skills/admin/`
+1. **Clone the repo** to `<your-clone-location>/`
 
 2. **Symlink `~/.claude/` to iCloud Drive** (if not already done by iCloud sync):
    ```bash
@@ -123,7 +125,7 @@ If you've already set up the iCloud symlinks on another Mac, most of the work is
 
 ### Fresh setup (no existing machine)
 
-1. **Clone the repo** to `~/Documents/dev/skills/admin/`
+1. **Clone the repo** to `<your-clone-location>/`
 
 2. **Create the iCloud config folder and symlinks:**
    ```bash
