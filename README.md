@@ -2,22 +2,24 @@
 
 Personal admin automation for macOS, built as [Claude Code](https://claude.ai/code) skills. These skills turn Claude into a **body double and activation partner** — surfacing one thing at a time, helping you start it, and staying present throughout.
 
-Built for someone with ADHD, but useful for anyone who struggles with task activation, time blindness, or getting overwhelmed by admin. I am always adjusting them as I tweak functionality, but it has been fairly stable.
+Built for someone with ADHD, but useful for anyone who struggles with task activation, time blindness, or getting overwhelmed by admin. I'm always adjusting these as I tweak functionality, but the system has been fairly stable.
 
-The whole approach is centered around the Apple eco system for now, and intentionally doesn't use any apis to avoid credential hassles, therefore uses applescript where useful or python for speed. There is nothing clever in this, a bit of research and then some skills and scripts in a K.I.S.S. approach that has grown organically. The idea was capture of items in convenient ways depending on where I am so I can do it before I forget, so Siri, the iMac on the office or the Macbook. The idea is centered around using reminders and calendars but letting Claude Code suggest what gets done, instead of blindingly looking at a long list of todos and not being able to pick one. 
+The whole approach is centred around the Apple ecosystem for now, and intentionally doesn't use any external APIs — avoiding credential hassles. It uses AppleScript where necessary (Mail.app) and Python for speed (Reminders, Calendar). There's nothing clever here: a bit of research, then skills and scripts in a K.I.S.S. approach that has grown organically.
 
-* New reminders go in an inbox and get sorted using sort tasks, so they can have deadlines added etc. and forward warning to allow for procrastination (e.g. buying Birthday cards, gifts, tax, MOT etc.)
-* Emails are scanned and presented for different actions
-* ```/daily-checkin``` is the key skill which starts conversations on what needs doing
-* a cron job on an always on machine sets reminders each day to remind me to checkin twice a day, these are then deleted so they don't build up, the plan is to move that to an always on / remote Claude Code
-* Difference tasks are treated differently e.g. online tasks, are suggested as a quick win with low effort, regular domestic tasks are gently reminded over the weekend
-* the ```/help-me``` task is an attempt at more body doubling, to break a task into doable steps
+The idea is to capture items in convenient ways depending on where I am — Siri, the iMac in the office, or the MacBook — so I can do it before I forget. Everything is centred around Reminders and Calendar, but instead of staring at a long list of todos and not being able to pick one, Claude Code suggests what gets done based on context.
 
-Not yet tested in Claude desktop or even in cowork, as I use CC all the time, I didn't find desktop or cowork easy to work with, will try it with these one day
+* New reminders go into an Inbox and get sorted using `/sort-tasks`, where deadlines can be added with forward warning to allow for procrastination (e.g. buying birthday cards, gifts, tax returns, MOT)
+* Emails are scanned and presented for different actions (file, delete, reply, create reminder)
+* `/daily-checkin` is the key skill — it starts conversations about what needs doing
+* A cron job on an always-on machine creates reminder nudges twice a day, which are cleaned up automatically. The plan is to move this to a remote Claude Code agent
+* Different tasks are treated differently: online tasks are suggested as quick wins with low effort, regular domestic tasks are gently surfaced at the weekend
+* `/help-me` is an attempt at deeper body doubling — breaking a task into small doable steps and staying present throughout
 
-As this is designed to work from mulitple machines, using iCloud drive for the check the folder-structure.md document on how the skills are common across systems.
+Not yet tested in Claude Desktop or Cowork. I use Claude Code CLI exclusively and haven't found the others as easy to work with — will try them eventually.
 
-To get rid of permission prompts there is an example settings.json
+This is designed to work across multiple machines using iCloud Drive for shared configuration. See [folder-structure.md](folder-structure.md) for how skills, settings, and config are kept in sync across systems.
+
+To avoid permission prompts, copy `settings.example.json` to `~/.claude/settings.json` and edit the paths.
 
 > **Tested with:** Claude Code CLI (macOS). Not yet tested with Claude Desktop.
 
@@ -158,6 +160,41 @@ bash scripts/install-nudge-agents.sh
 ```
 
 This generates and installs LaunchAgents for 11:00am and 2:30pm daily. Only install on one machine to avoid duplicate notifications.
+
+---
+
+## Optional: iPhone Letter Capture
+
+Photograph letters on your iPhone and have Claude Code read and process them on the Mac. Photos are saved to an iCloud Drive folder which syncs automatically.
+
+### 1. Create the folder
+
+On your Mac:
+```bash
+mkdir -p ~/Library/Mobile\ Documents/com~apple~CloudDocs/Documents/Claude-Inbox
+```
+
+This appears as **Documents > Claude-Inbox** in the Files app on iPhone.
+
+### 2. Create the iPhone Shortcut
+
+Open the **Shortcuts** app on your iPhone and create a new shortcut called **Snap Letter**:
+
+1. **Take Photo** — opens the camera
+2. **Get Current Date** — set format to Custom: `yyyy-MM-dd-HHmm`
+3. **Save File** — save the photo to **iCloud Drive > Documents > Claude-Inbox** with filename `letter-[Current Date].jpg`
+
+Add it to your Home Screen for one-tap access.
+
+### 3. Usage
+
+Photograph a letter on your phone. Next time you run `/daily-checkin` on the Mac, Claude will spot it:
+
+```
+You've got 1 letter(s) in the letter inbox — want to process them?
+```
+
+Claude reads the image, summarises the contents, suggests actions (create reminder, file it, phone someone), and files the photo to the appropriate folder under `~/Documents/` (e.g. `Health/Lisa/`, `Car/`, `Tax/`).
 
 ---
 
